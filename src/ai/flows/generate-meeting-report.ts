@@ -1,45 +1,45 @@
 'use server';
 
 /**
- * @fileOverview This file defines the generateMeetingReport flow, which generates a summary report from cluster data with recommendations.
+ * @fileOverview This file defines the generateSchoolReport flow, which generates a summary report from school data with recommendations.
  *
- * - generateMeetingReport - A function that takes cluster data as input and returns a meeting report.
- * - GenerateMeetingReportInput - The input type for the generateMeetingReport function.
- * - GenerateMeetingReportOutput - The return type for the generateMeetingReport function.
+ * - generateSchoolReport - A function that takes school data as input and returns a school report.
+ * - GenerateSchoolReportInput - The input type for the generateSchoolReport function.
+ * - GenerateSchoolReportOutput - The return type for the generateSchoolReport function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const GenerateMeetingReportInputSchema = z.object({
-  clusterData: z
+const GenerateSchoolReportInputSchema = z.object({
+  schoolData: z
     .string()
-    .describe('The cluster data to generate a report from.'),
+    .describe('The school data to generate a report from.'),
 });
-export type GenerateMeetingReportInput = z.infer<typeof GenerateMeetingReportInputSchema>;
+export type GenerateSchoolReportInput = z.infer<typeof GenerateSchoolReportInputSchema>;
 
-const GenerateMeetingReportOutputSchema = z.object({
-  report: z.string().describe('The generated meeting report.'),
-  recommendations: z.string().describe('The recommendations to improve cluster performance.'),
+const GenerateSchoolReportOutputSchema = z.object({
+  report: z.string().describe('The generated school report.'),
+  recommendations: z.string().describe('The recommendations to improve school performance.'),
 });
-export type GenerateMeetingReportOutput = z.infer<typeof GenerateMeetingReportOutputSchema>;
+export type GenerateSchoolReportOutput = z.infer<typeof GenerateSchoolReportOutputSchema>;
 
-export async function generateMeetingReport(input: GenerateMeetingReportInput): Promise<GenerateMeetingReportOutput> {
-  return generateMeetingReportFlow(input);
+export async function generateSchoolReport(input: GenerateSchoolReportInput): Promise<GenerateSchoolReportOutput> {
+  return generateSchoolReportFlow(input);
 }
 
 const prompt = ai.definePrompt({
-  name: 'generateMeetingReportPrompt',
-  input: {schema: GenerateMeetingReportInputSchema},
-  output: {schema: GenerateMeetingReportOutputSchema},
-  prompt: `You are an AI assistant helping a Cluster HM admin prepare for a meeting. Generate a summary report based on the following cluster data, and provide recommendations to improve cluster performance.\n\nCluster Data: {{{clusterData}}}\n\nReport: \nRecommendations: `,
+  name: 'generateSchoolReportPrompt',
+  input: {schema: GenerateSchoolReportInputSchema},
+  output: {schema: GenerateSchoolReportOutputSchema},
+  prompt: `You are an AI assistant helping a Headmaster prepare for a meeting. Generate a summary report based on the following school data, and provide recommendations to improve school performance.\n\nSchool Data: {{{schoolData}}}\n\nReport: \nRecommendations: `,
 });
 
-const generateMeetingReportFlow = ai.defineFlow(
+const generateSchoolReportFlow = ai.defineFlow(
   {
-    name: 'generateMeetingReportFlow',
-    inputSchema: GenerateMeetingReportInputSchema,
-    outputSchema: GenerateMeetingReportOutputSchema,
+    name: 'generateSchoolReportFlow',
+    inputSchema: GenerateSchoolReportInputSchema,
+    outputSchema: GenerateSchoolReportOutputSchema,
   },
   async input => {
     const {output} = await prompt(input);

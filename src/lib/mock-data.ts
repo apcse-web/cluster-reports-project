@@ -1,53 +1,53 @@
-export interface Cluster {
+export interface School {
   id: string;
   name: string;
   status: 'Healthy' | 'Warning' | 'Critical';
-  cpuUsage: number;
-  memoryUsage: number;
-  storageUsage: number;
-  nodes: number;
+  academicPerformance: number;
+  studentTeacherRatio: number;
+  infrastructureScore: number;
+  facultyCount: number;
   description: string;
 }
 
-export const mockClusters: Cluster[] = [
+export const mockSchools: School[] = [
   {
-    id: 'cluster-1',
-    name: 'Production-West-A',
+    id: 'school-1',
+    name: 'Greenwood High',
     status: 'Healthy',
-    cpuUsage: 45,
-    memoryUsage: 60,
-    storageUsage: 75,
-    nodes: 10,
-    description: 'Main production cluster for West US region, serving primary traffic.',
+    academicPerformance: 85,
+    studentTeacherRatio: 15,
+    infrastructureScore: 90,
+    facultyCount: 50,
+    description: 'Top-rated public school known for its excellent science and arts programs.',
   },
   {
-    id: 'cluster-2',
-    name: 'Staging-East-B',
+    id: 'school-2',
+    name: 'Northwood Academy',
     status: 'Warning',
-    cpuUsage: 88,
-    memoryUsage: 75,
-    storageUsage: 60,
-    nodes: 5,
-    description: 'Staging environment for testing new features before deploying to production in East US.',
+    academicPerformance: 72,
+    studentTeacherRatio: 25,
+    infrastructureScore: 60,
+    facultyCount: 35,
+    description: 'Private academy with a focus on sports, but academic performance needs improvement.',
   },
   {
-    id: 'cluster-3',
-    name: 'Analytics-EU-Central',
+    id: 'school-3',
+    name: 'Oakridge International',
     status: 'Healthy',
-    cpuUsage: 65,
-    memoryUsage: 80,
-    storageUsage: 85,
-    nodes: 8,
-    description: 'Cluster dedicated to running data analytics and machine learning workloads in Europe.',
+    academicPerformance: 92,
+    studentTeacherRatio: 12,
+    infrastructureScore: 85,
+    facultyCount: 60,
+    description: 'International school offering a world-class curriculum and diverse student body.',
   },
   {
-    id: 'cluster-4',
-    name: 'Dev-Internal-Tools',
+    id: 'school-4',
+    name: 'Riverdale Public School',
     status: 'Critical',
-    cpuUsage: 95,
-    memoryUsage: 92,
-    storageUsage: 98,
-    nodes: 3,
-    description: 'Development cluster for internal tooling. Experiencing high load and needs immediate attention.',
+    academicPerformance: 60,
+    studentTeacherRatio: 30,
+    infrastructureScore: 50,
+    facultyCount: 25,
+    description: 'Public school facing challenges with overcrowding and outdated facilities. Needs immediate attention.',
   },
 ];
