@@ -34,7 +34,7 @@ export function LoginForm() {
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     // Mock authentication
-    if (values.username === "admin" && values.password === "password") {
+    if (values.username && values.password) {
       toast({
         title: "Login Successful",
         description: "Redirecting to your dashboard...",
