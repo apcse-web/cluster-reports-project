@@ -1,1 +1,0 @@
-// This file is renamed to school-kanban-board.tsx
