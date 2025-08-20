@@ -29,7 +29,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { schoolDetails, type School } from "@/lib/mock-data";
 import { Separator } from "../ui/separator";
 import { Textarea } from "../ui/textarea";
-import { MinusCircle, PlusCircle } from "lucide-react";
 
 const teacherSchema = z.object({
   id: z.string(),
@@ -317,8 +316,8 @@ export function InspectionForm() {
                                 name={`teachers.${index}.practicingLessonPlan`}
                                 render={({ field }) => (
                                   <FormItem className="flex items-center gap-2 space-y-0">
-                                    <FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} /></FormControl>
                                     <FormLabel className="text-sm font-normal">Practicing Plan?</FormLabel>
+                                    <FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} /></FormControl>
                                   </FormItem>
                                 )}
                               />
@@ -327,8 +326,8 @@ export function InspectionForm() {
                                 name={`teachers.${index}.hasTab`}
                                 render={({ field }) => (
                                   <FormItem className="flex items-center gap-2 space-y-0">
-                                    <FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} /></FormControl>
                                     <FormLabel className="text-sm font-normal">Has TAB?</FormLabel>
+                                    <FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} /></FormControl>
                                   </FormItem>
                                 )}
                               />
@@ -411,5 +410,3 @@ export function InspectionForm() {
     </Form>
   );
 }
-
-    
