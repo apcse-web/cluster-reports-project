@@ -344,11 +344,11 @@ export function InspectionForm() {
                         <FormField control={form.control} name="staffMeetings" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <FormLabel>Staff Meetings Conducted?</FormLabel> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
                         <FormField control={form.control} name="timetablesPrepared" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <FormLabel>Timetables Prepared?</FormLabel> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
                         <FormField control={form.control} name="toiletsMaintained" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <FormLabel>Toilets Maintained?</FormLabel> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
-                        <FormField
+                         <FormField
                             control={form.control}
                             name="parentMeetings"
                             render={({ field }) => (
-                                <FormItem className="space-y-3">
+                                <FormItem className="space-y-3 rounded-lg border p-3 shadow-sm">
                                 <FormLabel>Parent Meetings Status</FormLabel>
                                 <FormControl>
                                     <RadioGroup
@@ -408,5 +408,3 @@ export function InspectionForm() {
     </Form>
   );
 }
-
-    
