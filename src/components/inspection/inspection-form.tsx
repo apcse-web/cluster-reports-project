@@ -154,6 +154,7 @@ export function InspectionForm() {
     try {
       const academicPerformance = ((values.teacherPerformance + values.studentPerformance) / 10) * 100;
       const finalInfrastructureScore = ((values.infrastructureScore) / 5) * 100;
+      const assessmentsOnSchedule = values.assessmentsOnSchedule;
 
       const newSchool: School = {
         ...schoolDetails,
@@ -242,7 +243,6 @@ export function InspectionForm() {
   const SectionTitle = ({ children }: { children: React.ReactNode }) => (
     <h3 className="text-lg font-semibold mt-4 mb-3 text-primary">{children}</h3>
   );
-
 
   return (
     <Form {...form}>
@@ -391,10 +391,10 @@ export function InspectionForm() {
                  <AccordionContent className="px-1 pt-4 space-y-6">
                     <SectionTitle>Performance Ratings (1-5)</SectionTitle>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <FormField control={form.control} name="teacherPerformance" render={({ field }) => (<FormItem><FormLabel>Teacher Perf.</FormLabel><FormControl><Input type="number" min="1" max="5" step="0.1" {...field} /></FormControl><FormMessage /></FormItem>)}/>
-                        <FormField control={form.control} name="studentPerformance" render={({ field }) => (<FormItem><FormLabel>Student Perf.</FormLabel><FormControl><Input type="number" min="1" max="5" step="0.1" {...field} /></FormControl><FormMessage /></FormItem>)}/>
-                        <FormField control={form.control} name="schoolAdministrationScore" render={({ field }) => (<FormItem><FormLabel>Admin Perf.</FormLabel><FormControl><Input type="number" min="1" max="5" step="0.1" {...field} /></FormControl><FormMessage /></FormItem>)}/>
-                        <FormField control={form.control} name="infrastructureScore" render={({ field }) => (<FormItem><FormLabel>Infrastructure</FormLabel><FormControl><Input type="number" min="1" max="5" step="0.1" {...field} /></FormControl><FormMessage /></FormItem>)}/>
+                        <FormField control={form.control} name="teacherPerformance" render={({ field }) => (<FormItem><FormLabel>Teacher Perf.</FormLabel><FormControl><Input type="number" min="1" max="5" {...field} /></FormControl><FormMessage /></FormItem>)}/>
+                        <FormField control={form.control} name="studentPerformance" render={({ field }) => (<FormItem><FormLabel>Student Perf.</FormLabel><FormControl><Input type="number" min="1" max="5" {...field} /></FormControl><FormMessage /></FormItem>)}/>
+                        <FormField control={form.control} name="schoolAdministrationScore" render={({ field }) => (<FormItem><FormLabel>Admin Perf.</FormLabel><FormControl><Input type="number" min="1" max="5" {...field} /></FormControl><FormMessage /></FormItem>)}/>
+                        <FormField control={form.control} name="infrastructureScore" render={({ field }) => (<FormItem><FormLabel>Infrastructure</FormLabel><FormControl><Input type="number" min="1" max="5" {...field} /></FormControl><FormMessage /></FormItem>)}/>
                     </div>
                     <FormField control={form.control} name="overallVisitNote" render={({ field }) => ( <FormItem> <FormLabel>Overall Visit Note</FormLabel> <FormControl> <Textarea placeholder="Summarize the visit..." {...field} /> </FormControl> <FormMessage /> </FormItem> )}/>
                  </AccordionContent>
