@@ -1,4 +1,3 @@
-
 import { LoginForm } from '@/components/auth/login-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { BrainCircuit } from 'lucide-react';
@@ -12,7 +11,7 @@ export default function Home() {
             <BrainCircuit className="h-8 w-8 text-primary" />
           </div>
           <CardTitle className="font-headline text-3xl">ClusterWise Insights</CardTitle>
-          <CardDescription>Cluster HM Admin Login</CardDescription>
+          <CardDescription>Inspecting Officer Login</CardDescription>
         </CardHeader>
         <CardContent>
           <LoginForm />
