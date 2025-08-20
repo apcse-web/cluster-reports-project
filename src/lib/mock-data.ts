@@ -99,7 +99,7 @@ export interface School {
   };
 }
 
-const schoolDetails = {
+export const schoolDetails: Omit<School, 'id' | 'name' | 'status' | 'academicPerformance' | 'studentTeacherRatio' | 'infrastructureScore' | 'facultyCount' | 'description'> = {
   visitingOfficer: {
     name: 'CHILUKURI GOPI',
     designation: 'Mandal Education Officer',
@@ -224,7 +224,6 @@ export const mockSchools: School[] = [
     facultyCount: 60,
     description: 'International school offering a world-class curriculum and diverse student body.',
     ...schoolDetails,
-    academicPerformance: 95,
   },
   {
     id: 'school-4',
