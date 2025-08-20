@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -251,7 +250,7 @@ export function InspectionForm() {
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
         <Accordion type="multiple" defaultValue={['item-1']} className="w-full">
             <AccordionItem value="item-1">
-                <AccordionTrigger className="text-xl font-bold">School & Officer Details</AccordionTrigger>
+                <AccordionTrigger className="text-xl font-bold">School &amp; Officer Details</AccordionTrigger>
                 <AccordionContent className="px-1 pt-4 space-y-4">
                     <FormField control={form.control} name="schoolName" render={({ field }) => ( <FormItem> <FormLabel>School Name</FormLabel> <FormControl> <Input placeholder="e.g., Greenwood High" {...field} /> </FormControl> <FormMessage /> </FormItem> )}/>
                     <FormField control={form.control} name="schoolDescription" render={({ field }) => ( <FormItem> <FormLabel>School Description</FormLabel> <FormControl> <Textarea placeholder="A short description of the school..." {...field} /> </FormControl> <FormMessage /> </FormItem> )}/>
@@ -267,7 +266,7 @@ export function InspectionForm() {
             </AccordionItem>
 
             <AccordionItem value="item-2">
-                <AccordionTrigger className="text-xl font-bold">Teacher & Student Stats</AccordionTrigger>
+                <AccordionTrigger className="text-xl font-bold">Teacher &amp; Student Stats</AccordionTrigger>
                 <AccordionContent className="px-1 pt-4 space-y-6">
                     <SectionTitle>Teacher Statistics</SectionTitle>
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -292,7 +291,7 @@ export function InspectionForm() {
             </AccordionItem>
             
             <AccordionItem value="item-3">
-                <AccordionTrigger className="text-xl font-bold">Academics & TABs</AccordionTrigger>
+                <AccordionTrigger className="text-xl font-bold">Academics &amp; TABs</AccordionTrigger>
                 <AccordionContent className="px-1 pt-4 space-y-6">
                     <SectionTitle>Academics</SectionTitle>
                     <div className="space-y-4">
@@ -304,7 +303,7 @@ export function InspectionForm() {
                     </div>
 
                     <Separator/>
-                    <SectionTitle>Teacher Details (Lesson Plans & TABs)</SectionTitle>
+                    <SectionTitle>Teacher Details (Lesson Plans &amp; TABs)</SectionTitle>
                     <div className="space-y-2">
                         {fields.map((item, index) => (
                           <div key={item.id} className="flex items-center gap-4 p-2 border rounded-md">
@@ -339,7 +338,7 @@ export function InspectionForm() {
             </AccordionItem>
 
              <AccordionItem value="item-4">
-                <AccordionTrigger className="text-xl font-bold">Administration & Infrastructure</AccordionTrigger>
+                <AccordionTrigger className="text-xl font-bold">Administration &amp; Infrastructure</AccordionTrigger>
                 <AccordionContent className="px-1 pt-4 space-y-6">
                     <SectionTitle>School Administration</SectionTitle>
                      <div className="space-y-4">
@@ -410,3 +409,5 @@ export function InspectionForm() {
     </Form>
   );
 }
+
+    
