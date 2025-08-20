@@ -16,12 +16,12 @@ export default function DashboardPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-            <Link href="/inspection/new" legacyBehavior passHref>
-              <Button size="lg" className="w-full sm:w-auto">
+            <Button size="lg" className="w-full sm:w-auto" asChild>
+              <Link href="/inspection/new">
                 <FilePlus2 className="mr-2 h-5 w-5" />
                 Fill New Inspection Proforma
-              </Button>
-            </Link>
+              </Link>
+            </Button>
             <Button size="lg" variant="outline" className="w-full sm:w-auto" disabled>
               <Eye className="mr-2 h-5 w-5" />
               View Filled Proformas
