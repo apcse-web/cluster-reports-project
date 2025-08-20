@@ -13,7 +13,6 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
@@ -146,7 +145,7 @@ export function InspectionForm() {
     },
   });
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields } = useFieldArray({
     control: form.control,
     name: "teachers",
   });
@@ -295,11 +294,11 @@ export function InspectionForm() {
                 <AccordionContent className="px-1 pt-4 space-y-6">
                     <SectionTitle>Academics</SectionTitle>
                     <div className="space-y-4">
-                        <FormField control={form.control} name="awareOfCalendar" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <div className="space-y-0.5"> <FormLabel>Aware of Academic Calendar?</FormLabel> </div> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
-                        <FormField control={form.control} name="syllabusCovered" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <div className="space-y-0.5"> <FormLabel>Syllabus Covered?</FormLabel> </div> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
-                        <FormField control={form.control} name="workbooksCorrected" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <div className="space-y-0.5"> <FormLabel>Workbooks Corrected?</FormLabel> </div> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
-                        <FormField control={form.control} name="assessmentsOnSchedule" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <div className="space-y-0.5"> <FormLabel>Assessments on Schedule?</FormLabel> </div> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
-                        <FormField control={form.control} name="remedialPlanned" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <div className="space-y-0.5"> <FormLabel>Remedial Teaching Planned?</FormLabel> </div> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
+                        <FormField control={form.control} name="awareOfCalendar" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <FormLabel>Aware of Academic Calendar?</FormLabel> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
+                        <FormField control={form.control} name="syllabusCovered" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <FormLabel>Syllabus Covered?</FormLabel> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
+                        <FormField control={form.control} name="workbooksCorrected" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <FormLabel>Workbooks Corrected?</FormLabel> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
+                        <FormField control={form.control} name="assessmentsOnSchedule" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <FormLabel>Assessments on Schedule?</FormLabel> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
+                        <FormField control={form.control} name="remedialPlanned" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <FormLabel>Remedial Teaching Planned?</FormLabel> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
                     </div>
 
                     <Separator/>
@@ -342,9 +341,9 @@ export function InspectionForm() {
                 <AccordionContent className="px-1 pt-4 space-y-6">
                     <SectionTitle>School Administration</SectionTitle>
                      <div className="space-y-4">
-                        <FormField control={form.control} name="staffMeetings" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <div className="space-y-0.5"> <FormLabel>Staff Meetings Conducted?</FormLabel> </div> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
-                        <FormField control={form.control} name="timetablesPrepared" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <div className="space-y-0.5"> <FormLabel>Timetables Prepared?</FormLabel> </div> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
-                        <FormField control={form.control} name="toiletsMaintained" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <div className="space-y-0.5"> <FormLabel>Toilets Maintained?</FormLabel> </div> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
+                        <FormField control={form.control} name="staffMeetings" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <FormLabel>Staff Meetings Conducted?</FormLabel> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
+                        <FormField control={form.control} name="timetablesPrepared" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <FormLabel>Timetables Prepared?</FormLabel> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
+                        <FormField control={form.control} name="toiletsMaintained" render={({ field }) => ( <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm"> <FormLabel>Toilets Maintained?</FormLabel> <FormControl> <Checkbox checked={field.value} onCheckedChange={field.onChange} /> </FormControl> </FormItem> )}/>
                         <FormField
                             control={form.control}
                             name="parentMeetings"
@@ -409,5 +408,3 @@ export function InspectionForm() {
     </Form>
   );
 }
-
-    
