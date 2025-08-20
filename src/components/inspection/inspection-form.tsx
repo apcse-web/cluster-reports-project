@@ -195,7 +195,7 @@ export function InspectionForm() {
             awareOfCalendar: values.awareOfCalendar,
             syllabusCovered: values.syllabusCovered,
             workbooksCorrected: values.workbooksCorrected,
-            assessmentsOnSchedule: values.assessmentsOnSchedule,
+            assessmentsOnSchedule,
             remedialPlanned: values.remedialPlanned,
         },
         schoolAdministration: {
@@ -352,22 +352,22 @@ export function InspectionForm() {
                                 <FormLabel>Parent Meetings Status</FormLabel>
                                 <FormControl>
                                     <RadioGroup
-                                    onValueChange={field.onChange}
-                                    defaultValue={field.value}
-                                    className="flex flex-col space-y-1"
+                                        onValueChange={field.onChange}
+                                        defaultValue={field.value}
+                                        className="flex flex-col space-y-1"
                                     >
-                                    <FormItem className="flex items-center space-x-3 space-y-0">
-                                        <FormControl><RadioGroupItem value="Yes, Minutes Recorded" /></FormControl>
-                                        <FormLabel className="font-normal">Yes, Minutes Recorded</FormLabel>
-                                    </FormItem>
-                                    <FormItem className="flex items-center space-x-3 space-y-0">
-                                        <FormControl><RadioGroupItem value="Yes, Not Recorded" /></FormControl>
-                                        <FormLabel className="font-normal">Yes, Not Recorded</FormLabel>
-                                    </FormItem>
-                                     <FormItem className="flex items-center space-x-3 space-y-0">
-                                        <FormControl><RadioGroupItem value="No" /></FormControl>
-                                        <FormLabel className="font-normal">No</FormLabel>
-                                    </FormItem>
+                                        <FormItem className="flex items-center space-x-3 space-y-0">
+                                            <FormControl><RadioGroupItem value="Yes, Minutes Recorded" /></FormControl>
+                                            <FormLabel className="font-normal">Yes, Minutes Recorded</FormLabel>
+                                        </FormItem>
+                                        <FormItem className="flex items-center space-x-3 space-y-0">
+                                            <FormControl><RadioGroupItem value="Yes, Not Recorded" /></FormControl>
+                                            <FormLabel className="font-normal">Yes, Not Recorded</FormLabel>
+                                        </FormItem>
+                                        <FormItem className="flex items-center space-x-3 space-y-0">
+                                            <FormControl><RadioGroupItem value="No" /></FormControl>
+                                            <FormLabel className="font-normal">No</FormLabel>
+                                        </FormItem>
                                     </RadioGroup>
                                 </FormControl>
                                 <FormMessage />
@@ -408,3 +408,5 @@ export function InspectionForm() {
     </Form>
   );
 }
+
+    
