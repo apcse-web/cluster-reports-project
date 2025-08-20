@@ -1,10 +1,7 @@
 
 import { LoginForm } from '@/components/auth/login-form';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { BrainCircuit, FilePlus } from 'lucide-react';
-import Link from 'next/link';
-import { Separator } from '@/components/ui/separator';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { BrainCircuit } from 'lucide-react';
 
 export default function Home() {
   return (
@@ -20,16 +17,6 @@ export default function Home() {
         <CardContent>
           <LoginForm />
         </CardContent>
-        <Separator className="my-4" />
-        <CardFooter className="flex-col gap-4">
-            <p className="text-sm text-center text-muted-foreground">Or, if you are an inspecting officer:</p>
-          <Button variant="outline" className="w-full" asChild>
-              <Link href="/inspection/new">
-                  <FilePlus />
-                  Start Filling Inspection Proforma
-              </Link>
-          </Button>
-        </CardFooter>
       </Card>
     </main>
   );
