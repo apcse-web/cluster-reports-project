@@ -23,9 +23,10 @@ import html2canvas from 'html2canvas';
 
 interface ClusterReportProps {
   schools: School[];
+  showGenerateReportButton?: boolean;
 }
 
-export function ClusterReport({ schools }: ClusterReportProps) {
+export function ClusterReport({ schools, showGenerateReportButton = false }: ClusterReportProps) {
   const { toast } = useToast();
   const [isReportDialogOpen, setIsReportDialogOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -100,14 +101,16 @@ export function ClusterReport({ schools }: ClusterReportProps) {
             <CardTitle className="text-2xl font-headline">Cluster Headmaster Dashboard</CardTitle>
             <CardDescription>Overview of all schools in the cluster.</CardDescription>
           </div>
-          <Button size="lg" onClick={handleGenerateReport} disabled={isGenerating}>
-            {isGenerating ? (
-              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-            ) : (
-              <FileText className="mr-2 h-5 w-5" />
-            )}
-            Generate Meeting Report
-          </Button>
+          {showGenerateReportButton && (
+            <Button size="lg" onClick={handleGenerateReport} disabled={isGenerating}>
+              {isGenerating ? (
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+              ) : (
+                <FileText className="mr-2 h-5 w-5" />
+              )}
+              Generate Meeting Report
+            </Button>
+          )}
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

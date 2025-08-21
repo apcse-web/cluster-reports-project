@@ -1,3 +1,4 @@
+
 import { Header } from '@/components/dashboard/header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,7 +24,7 @@ export default function DashboardPage() {
               </Link>
             </Button>
             <Button size="lg" variant="outline" className="w-full sm:w-auto" asChild>
-              <Link href="/dashboard/hm">
+              <Link href="/dashboard/officer/reports">
                 <Eye className="mr-2 h-5 w-5" />
                 View Filled Proformas
               </Link>

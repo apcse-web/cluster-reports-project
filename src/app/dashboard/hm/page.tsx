@@ -171,7 +171,7 @@ export default function HMDashboardPage() {
                 </AlertDescription>
             </Alert>
         )}
-        {!loading && !error && <ClusterReport schools={schools} />}
+        {!loading && !error && <ClusterReport schools={schools} showGenerateReportButton={true} />}
       </main>
     </div>
   );
