@@ -19,6 +19,10 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { supabase } from '@/lib/supabase';
+import { useToast } from '@/hooks/use-toast';
+import { useState } from 'react';
+import { Loader2 } from 'lucide-react';
 
 const formSchema = z.object({
   schoolUdseCode: z.string().min(1, 'School UDISE code is required'),
@@ -79,6 +83,8 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 
 export function InspectionForm() {
   const router = useRouter();
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -113,9 +119,37 @@ export function InspectionForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    router.push('/inspection/success');
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsSubmitting(true);
+    try {
+      // Here we assume the logged in user's name is 'Inspecting Officer'
+      // In a real app, you would get this from your auth state.
+      const inspecting_officer_username = 'Inspecting Officer';
+
+      const { error } = await supabase
+        .from('inspections')
+        .insert({ ...values, inspecting_officer_username });
+
+      if (error) {
+        throw error;
+      }
+      
+      toast({
+        title: "Form Submitted",
+        description: "Your inspection proforma has been saved successfully.",
+      });
+
+      router.push('/inspection/success');
+
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Submission Failed",
+        description: `An error occurred: ${error.message}`,
+      });
+    } finally {
+        setIsSubmitting(false);
+    }
   }
 
   return (
@@ -178,28 +212,28 @@ export function InspectionForm() {
                 <FormItem className="md:col-span-2"><FormLabel>Teachers not practicing SCERT lesson plan (LFE)</FormLabel><FormControl><Textarea placeholder="Enter names of teachers..." {...field} /></FormControl><FormMessage /></FormItem>
             )}/>
              <FormField control={form.control} name="academicCalendarAware" render={({ field }) => (
-                <FormItem><FormLabel>HM and Teachers aware of Academic Calendar?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="ml-2">Yes</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>HM and Teachers aware of Academic Calendar?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
             <FormField control={form.control} name="syllabusCovered" render={({ field }) => (
-                <FormItem><FormLabel>Syllabus covered as per calendar?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="ml-2">Yes</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Syllabus covered as per calendar?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
             <FormField control={form.control} name="workbooksCorrected" render={({ field }) => (
-                <FormItem><FormLabel>Workbooks/Notebooks corrected?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="ml-2">Yes</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Workbooks/Notebooks corrected?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
             <FormField control={form.control} name="tarlTrained" render={({ field }) => (
-                <FormItem><FormLabel>Teachers trained for TaRL, LIP, etc.?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1"><FormItem><FormControl><RadioGroupItem value="Yes, Practicing" /></FormControl><FormLabel className="ml-2 font-normal">Yes, Practicing in class room</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="Yes, Not Practicing" /></FormControl><FormLabel className="ml-2 font-normal">Yes, But Not Practicing</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2 font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Teachers trained for TaRL, LIP, etc.?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes, Practicing" /></FormControl><FormLabel className="font-normal">Yes, Practicing in class room</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes, Not Practicing" /></FormControl><FormLabel className="font-normal">Yes, But Not Practicing</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
             <FormField control={form.control} name="assessmentsOnSchedule" render={({ field }) => (
-                <FormItem><FormLabel>Assessments conducted on schedule?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="ml-2">Yes</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Assessments conducted on schedule?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
             <FormField control={form.control} name="scriptsEvaluated" render={({ field }) => (
-                <FormItem><FormLabel>Answer scripts evaluated?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="ml-2">Yes</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Answer scripts evaluated?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
             <FormField control={form.control} name="marksPostedPercentage" render={({ field }) => (
                 <FormItem><FormLabel>% of CCE marks posted online</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
             )}/>
              <FormField control={form.control} name="remedialPlanned" render={({ field }) => (
-                <FormItem><FormLabel>Remedial teaching planned for slow learners?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="ml-2">Yes</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Remedial teaching planned for slow learners?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
         </Section>
 
@@ -211,43 +245,43 @@ export function InspectionForm() {
                 <FormItem><FormLabel>No. of students not provided with Tabs</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
             )}/>
              <FormField control={form.control} name="eContentAware" render={({ field }) => (
-                <FormItem><FormLabel>Teachers aware of e-content and tab operation?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="ml-2">Yes</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Teachers aware of e-content and tab operation?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
              <FormField control={form.control} name="allTrained" render={({ field }) => (
-                <FormItem><FormLabel>All teachers undergone government training?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="ml-2">Yes</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>All teachers undergone government training?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
         </Section>
         
         <Section title="School Administration">
             <FormField control={form.control} name="staffMeetings" render={({ field }) => (
-                <FormItem><FormLabel>Staff meetings conducted and recorded?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="ml-2">Yes</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Staff meetings conducted and recorded?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
              <FormField control={form.control} name="academicsInMinutes" render={({ field }) => (
-                <FormItem><FormLabel>Student academics discussed in minutes?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="ml-2">Yes</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Student academics discussed in minutes?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
             <FormField control={form.control} name="parentMeetings" render={({ field }) => (
-                <FormItem><FormLabel>Parent Committee meetings conducted?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1"><FormItem><FormControl><RadioGroupItem value="Yes, Minutes Recorded" /></FormControl><FormLabel className="ml-2 font-normal">Yes, Minutes Recorded</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="Yes, Not Recorded" /></FormControl><FormLabel className="ml-2 font-normal">Yes, Minutes Not Recorded</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2 font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Parent Committee meetings conducted?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes, Minutes Recorded" /></FormControl><FormLabel className="font-normal">Yes, Minutes Recorded</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes, Not Recorded" /></FormControl><FormLabel className="font-normal">Yes, Minutes Not Recorded</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
             <FormField control={form.control} name="timetablesPrepared" render={({ field }) => (
-                <FormItem><FormLabel>Class/teacher timetables prepared?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="ml-2">Yes</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Class/teacher timetables prepared?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
              <FormField control={form.control} name="hmAwareOfLogin" render={({ field }) => (
-                <FormItem><FormLabel>HM aware of cse.ap.gov.in login?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="ml-2">Yes</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>HM aware of cse.ap.gov.in login?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
             <FormField control={form.control} name="hmAwareOfLeaveApproval" render={({ field }) => (
-                <FormItem><FormLabel>HM aware of leave approval app?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="ml-2">Yes</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>HM aware of leave approval app?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
             <FormField control={form.control} name="classWithoutTeacher" render={({ field }) => (
-                <FormItem><FormLabel>Any class without a teacher at visit time?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="ml-2">Yes</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Any class without a teacher at visit time?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
             <FormField control={form.control} name="hmAwareOfSmf" render={({ field }) => (
-                <FormItem><FormLabel>HM aware of SMF and raising tickets?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="ml-2">Yes</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>HM aware of SMF and raising tickets?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
             <FormField control={form.control} name="hmAwareOfRhythmsApp" render={({ field }) => (
-                <FormItem><FormLabel>HM aware of Consistent Rhythms App?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="ml-2">Yes</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>HM aware of Consistent Rhythms App?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
             <FormField control={form.control} name="toiletsMaintained" render={({ field }) => (
-                <FormItem><FormLabel>Toilets well maintained?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="ml-2">Yes</FormLabel></FormItem><FormItem><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="ml-2">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Toilets well maintained?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
         </Section>
         
@@ -287,7 +321,10 @@ export function InspectionForm() {
             )}/>
         </Section>
 
-        <Button type="submit" className="w-full text-lg py-6">Submit Inspection Proforma</Button>
+        <Button type="submit" className="w-full text-lg py-6" disabled={isSubmitting}>
+          {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          Submit Inspection Proforma
+        </Button>
       </form>
     </Form>
   );
