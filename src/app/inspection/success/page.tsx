@@ -15,11 +15,11 @@ export default function InspectionSuccessPage() {
           <CardDescription>Your inspection proforma has been submitted successfully.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Link href="/dashboard" legacyBehavior passHref>
-            <Button className="w-full">
+          <Button className="w-full" asChild>
+            <Link href="/dashboard">
               Back to Dashboard
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </CardContent>
       </Card>
     </main>
