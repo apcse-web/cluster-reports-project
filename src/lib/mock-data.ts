@@ -11,6 +11,7 @@ export interface School {
     name: string;
     designation: string;
     mobileNo: string;
+    employeeId: string;
     visitTime: string;
   };
   teacherStats: {
@@ -104,6 +105,7 @@ export const schoolDetails: Omit<School, 'id' | 'name' | 'status' | 'academicPer
     name: 'CHILUKURI GOPI',
     designation: 'Mandal Education Officer',
     mobileNo: '9908080789',
+    employeeId: '123456',
     visitTime: 'Jul 6 2024 11:27AM',
   },
   teacherStats: {

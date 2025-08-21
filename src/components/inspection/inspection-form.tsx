@@ -25,6 +25,9 @@ import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 
 const formSchema = z.object({
+  inspectingOfficerName: z.string().min(1, 'Officer name is required'),
+  inspectingOfficerEmployeeId: z.string().min(1, 'Employee ID is required'),
+  inspectingOfficerPhoneNumber: z.string().min(1, 'Phone number is required'),
   schoolUdseCode: z.string().min(1, 'School UDISE code is required'),
   schoolName: z.string().min(1, 'School name is required'),
   teachersPresent: z.coerce.number().min(0, 'Must be a positive number'),
@@ -88,6 +91,9 @@ export function InspectionForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+        inspectingOfficerName: '',
+        inspectingOfficerEmployeeId: '',
+        inspectingOfficerPhoneNumber: '',
         schoolUdseCode: '',
         schoolName: '',
         teachersPresent: 0,
@@ -122,11 +128,10 @@ export function InspectionForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     try {
-      const inspecting_officer_username = 'Inspecting Officer';
-
-      // Map form data from camelCase to snake_case for Supabase
       const submissionData = {
-        inspecting_officer_username,
+        inspecting_officer_name: values.inspectingOfficerName,
+        inspecting_officer_employee_id: values.inspectingOfficerEmployeeId,
+        inspecting_officer_phone_number: values.inspectingOfficerPhoneNumber,
         school_udse_code: values.schoolUdseCode,
         school_name: values.schoolName,
         teachers_present: values.teachersPresent,
@@ -206,7 +211,19 @@ export function InspectionForm() {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         
-        <Section title="Basic Information">
+        <Section title="Officer Information">
+            <FormField control={form.control} name="inspectingOfficerName" render={({ field }) => (
+                <FormItem><FormLabel>Officer Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+            )}/>
+            <FormField control={form.control} name="inspectingOfficerEmployeeId" render={({ field }) => (
+                <FormItem><FormLabel>Employee ID</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+            )}/>
+            <FormField control={form.control} name="inspectingOfficerPhoneNumber" render={({ field }) => (
+                <FormItem><FormLabel>Phone Number</FormLabel><FormControl><Input type="tel" {...field} /></FormControl><FormMessage /></FormItem>
+            )}/>
+        </Section>
+
+        <Section title="Basic School Information">
             <FormField control={form.control} name="schoolUdseCode" render={({ field }) => (
                 <FormItem><FormLabel>School UDISE Code</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
             )}/>

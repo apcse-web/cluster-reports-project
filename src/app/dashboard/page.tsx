@@ -22,9 +22,11 @@ export default function DashboardPage() {
                 Fill New Inspection Proforma
               </Link>
             </Button>
-            <Button size="lg" variant="outline" className="w-full sm:w-auto" disabled>
-              <Eye className="mr-2 h-5 w-5" />
-              View Filled Proformas
+            <Button size="lg" variant="outline" className="w-full sm:w-auto" asChild>
+              <Link href="/dashboard/hm">
+                <Eye className="mr-2 h-5 w-5" />
+                View Filled Proformas
+              </Link>
             </Button>
           </CardContent>
         </Card>

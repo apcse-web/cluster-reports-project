@@ -51,6 +51,7 @@ export function SchoolDetailsDialog({ school, isOpen, onOpenChange }: SchoolDeta
               <SectionTitle>Visiting Officer</SectionTitle>
               <dl>
                 <DetailItem label="Name" value={visitingOfficer.name} />
+                <DetailItem label="Employee ID" value={visitingOfficer.employeeId} />
                 <DetailItem label="Designation" value={visitingOfficer.designation} />
                 <DetailItem label="Mobile No." value={visitingOfficer.mobileNo} />
                 <DetailItem label="Visit Time" value={visitingOfficer.visitTime} />

@@ -36,9 +36,10 @@ const mapInspectionToSchool = (inspection: any): School => {
     facultyCount: inspection.teachers_working,
     description: `Inspection from ${new Date(inspection.created_at).toLocaleDateString()}`,
     visitingOfficer: {
-      name: inspection.inspecting_officer_username,
+      name: inspection.inspecting_officer_name,
       designation: 'Inspecting Officer',
-      mobileNo: 'N/A',
+      mobileNo: inspection.inspecting_officer_phone_number,
+      employeeId: inspection.inspecting_officer_employee_id,
       visitTime: new Date(inspection.created_at).toLocaleString(),
     },
     teacherStats: {
