@@ -15,10 +15,12 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const formSchema = z.object({
   username: z.string().min(1, { message: "Username is required." }),
   password: z.string().min(1, { message: "Password is required." }),
+  role: z.enum(["officer", "hm"], { required_error: "You must select a role." }),
 });
 
 export function LoginForm() {
@@ -29,6 +31,7 @@ export function LoginForm() {
     defaultValues: {
       username: "",
       password: "",
+      role: "officer",
     },
   });
 
@@ -39,7 +42,11 @@ export function LoginForm() {
         title: "Login Successful",
         description: "Redirecting to your dashboard...",
       });
-      router.push("/dashboard");
+      if (values.role === 'hm') {
+        router.push("/dashboard/hm");
+      } else {
+        router.push("/dashboard");
+      }
     } else {
       toast({
         variant: "destructive",
@@ -52,6 +59,40 @@ export function LoginForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <FormField
+          control={form.control}
+          name="role"
+          render={({ field }) => (
+            <FormItem className="space-y-3">
+              <FormLabel>Select your role</FormLabel>
+              <FormControl>
+                <RadioGroup
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                  className="flex flex-col space-y-1"
+                >
+                  <FormItem className="flex items-center space-x-3 space-y-0">
+                    <FormControl>
+                      <RadioGroupItem value="officer" />
+                    </FormControl>
+                    <FormLabel className="font-normal">
+                      Inspecting Officer
+                    </FormLabel>
+                  </FormItem>
+                  <FormItem className="flex items-center space-x-3 space-y-0">
+                    <FormControl>
+                      <RadioGroupItem value="hm" />
+                    </FormControl>
+                    <FormLabel className="font-normal">
+                      Cluster Headmaster
+                    </FormLabel>
+                  </FormItem>
+                </RadioGroup>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <FormField
           control={form.control}
           name="username"

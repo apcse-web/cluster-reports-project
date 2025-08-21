@@ -14,13 +14,13 @@ import {z} from 'genkit';
 const GenerateSchoolReportInputSchema = z.object({
   schoolData: z
     .string()
-    .describe('The school data to generate a report from.'),
+    .describe('A JSON string representing an array of school data objects.'),
 });
 export type GenerateSchoolReportInput = z.infer<typeof GenerateSchoolReportInputSchema>;
 
 const GenerateSchoolReportOutputSchema = z.object({
-  report: z.string().describe('The generated school report.'),
-  recommendations: z.string().describe('The recommendations to improve school performance.'),
+  report: z.string().describe('A concise, well-formatted summary report in a single paragraph, suitable for a meeting. Highlight key trends, significant issues, and overall cluster health.'),
+  recommendations: z.string().describe('A set of actionable, bulleted recommendations to improve school performance across the cluster. Focus on the most critical areas identified in the data.'),
 });
 export type GenerateSchoolReportOutput = z.infer<typeof GenerateSchoolReportOutputSchema>;
 
@@ -32,7 +32,15 @@ const prompt = ai.definePrompt({
   name: 'generateSchoolReportPrompt',
   input: {schema: GenerateSchoolReportInputSchema},
   output: {schema: GenerateSchoolReportOutputSchema},
-  prompt: `You are an AI assistant helping a Headmaster prepare for a meeting. Generate a summary report based on the following school data, and provide recommendations to improve school performance.\n\nSchool Data: {{{schoolData}}}\n\nReport: \nRecommendations: `,
+  prompt: `You are an expert educational analyst AI assisting a Cluster Headmaster for a crucial administrative meeting. Your task is to analyze the provided JSON data for all schools in the cluster and generate a concise, professional report and a set of actionable recommendations.
+
+Analyze the following data:
+{{{schoolData}}}
+
+Based on your analysis, provide:
+1.  **Summary Report:** A brief, single-paragraph summary of the cluster's overall status. Identify critical issues (e.g., low attendance, infrastructure deficits, poor academic scores) and positive trends.
+2.  **Recommendations:** A clear, bulleted list of prioritized recommendations to address the identified issues and improve overall school performance.
+`,
 });
 
 const generateSchoolReportFlow = ai.defineFlow(

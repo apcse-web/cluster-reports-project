@@ -11,7 +11,7 @@ export default function Home() {
             <BrainCircuit className="h-8 w-8 text-primary" />
           </div>
           <CardTitle className="font-headline text-3xl">ClusterWise Insights</CardTitle>
-          <CardDescription>Inspecting Officer Login</CardDescription>
+          <CardDescription>Intelligent Cluster Management for Proactive Administration</CardDescription>
         </CardHeader>
         <CardContent>
           <LoginForm />
