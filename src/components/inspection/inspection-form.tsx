@@ -122,13 +122,63 @@ export function InspectionForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
     try {
-      // Here we assume the logged in user's name is 'Inspecting Officer'
-      // In a real app, you would get this from your auth state.
       const inspecting_officer_username = 'Inspecting Officer';
+
+      // Map form data from camelCase to snake_case for Supabase
+      const submissionData = {
+        inspecting_officer_username,
+        school_udse_code: values.schoolUdseCode,
+        school_name: values.schoolName,
+        teachers_present: values.teachersPresent,
+        teachers_working: values.teachersWorking,
+        availed_leaves_percentage: values.availedLeavesPercentage,
+        students_present: values.studentsPresent,
+        students_attended: values.studentsAttended,
+        mdm_opted_percentage: values.mdmOptedPercentage,
+        less_than_75_attendance: values.lessThan75Attendance,
+        thalliki_vandanam_not_received: values.thallikiVandanamNotReceived,
+        absent_for_30_days: values.absentFor30Days,
+        student_kit_supplied: values.studentKitSupplied,
+        reason_for_no_kit: values.reasonForNoKit,
+        no_kit_supplied: values.noKitSupplied,
+        teachers_not_practicing_lesson_plan: values.teachersNotPracticingLessonPlan,
+        academic_calendar_aware: values.academicCalendarAware,
+        syllabus_covered: values.syllabusCovered,
+        workbooks_corrected: values.workbooksCorrected,
+        tarl_trained: values.tarlTrained,
+        assessments_on_schedule: values.assessmentsOnSchedule,
+        scripts_evaluated: values.scriptsEvaluated,
+        marks_posted_percentage: values.marksPostedPercentage,
+        remedial_planned: values.remedialPlanned,
+        teachers_without_tabs: values.teachersWithoutTabs,
+        students_without_tabs: values.studentsWithoutTabs,
+        e_content_aware: values.eContentAware,
+        all_trained: values.allTrained,
+        staff_meetings: values.staffMeetings,
+        academics_in_minutes: values.academicsInMinutes,
+        parent_meetings: values.parentMeetings,
+        timetables_prepared: values.timetablesPrepared,
+        hm_aware_of_login: values.hmAwareOfLogin,
+        hm_aware_of_leave_approval: values.hmAwareOfLeaveApproval,
+        class_without_teacher: values.classWithoutTeacher,
+        hm_aware_of_smf: values.hmAwareOfSmf,
+        hm_aware_of_rhythms_app: values.hmAwareOfRhythmsApp,
+        toilets_maintained: values.toiletsMaintained,
+        girls_toilets: values.girlsToilets,
+        electricity_meters: values.electricityMeters,
+        drinking_water_systems: values.drinkingWaterSystems,
+        classrooms: values.classrooms,
+        buildings: values.buildings,
+        teacher_performance: values.teacherPerformance,
+        student_performance: values.studentPerformance,
+        school_administration: values.schoolAdministration,
+        infrastructure: values.infrastructure,
+        overall_visit_note: values.overallVisitNote,
+      };
 
       const { error } = await supabase
         .from('inspections')
-        .insert({ ...values, inspecting_officer_username });
+        .insert(submissionData);
 
       if (error) {
         throw error;
