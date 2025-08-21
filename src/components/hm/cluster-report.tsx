@@ -1,12 +1,12 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import type { School } from '@/lib/mock-data';
 import { SchoolCard } from '../dashboard/school-card';
-import { FileText, Loader2 } from 'lucide-react';
+import { FileText, Loader2, Download } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -18,6 +18,8 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { generateSchoolReport, GenerateSchoolReportOutput } from '@/ai/flows/generate-meeting-report';
 import { useToast } from '@/hooks/use-toast';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 interface ClusterReportProps {
   schools: School[];
@@ -28,6 +30,7 @@ export function ClusterReport({ schools }: ClusterReportProps) {
   const [isReportDialogOpen, setIsReportDialogOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedReport, setGeneratedReport] = useState<GenerateSchoolReportOutput | null>(null);
+  const reportContentRef = useRef<HTMLDivElement>(null);
 
   const handleGenerateReport = async () => {
     setIsGenerating(true);
@@ -47,6 +50,45 @@ export function ClusterReport({ schools }: ClusterReportProps) {
       setIsReportDialogOpen(false);
     } finally {
       setIsGenerating(false);
+    }
+  };
+
+  const handleDownloadPdf = async () => {
+    const reportElement = reportContentRef.current;
+    if (!reportElement) {
+      toast({
+        variant: 'destructive',
+        title: 'Download Error',
+        description: 'Could not find the report content to download.',
+      });
+      return;
+    }
+
+    try {
+      const canvas = await html2canvas(reportElement, {
+         scale: 2, // Increase scale for better resolution
+         useCORS: true, 
+         backgroundColor: null 
+      });
+
+      const imgData = canvas.toDataURL('image/png');
+      
+      const pdf = new jsPDF({
+        orientation: 'p',
+        unit: 'px',
+        format: [canvas.width, canvas.height]
+      });
+
+      pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+      pdf.save('school-report.pdf');
+
+    } catch (error) {
+        console.error("Failed to download PDF", error);
+        toast({
+            variant: "destructive",
+            title: "Download Failed",
+            description: "An error occurred while creating the PDF."
+        })
     }
   };
 
@@ -85,32 +127,37 @@ export function ClusterReport({ schools }: ClusterReportProps) {
             </DialogDescription>
           </DialogHeader>
           <ScrollArea className="max-h-[60vh] pr-6">
-            {isGenerating && !generatedReport && (
-              <div className="flex flex-col items-center justify-center gap-4 py-16">
-                <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                <p className="text-muted-foreground">Generating your report, please wait...</p>
-              </div>
-            )}
-            {generatedReport && (
-              <div className="space-y-6">
-                <div>
-                  <h3 className="text-xl font-semibold text-primary mb-2">Summary Report</h3>
-                  <div className="prose prose-sm max-w-none rounded-md bg-muted p-4">
-                    <p>{generatedReport.report}</p>
+            <div ref={reportContentRef} className="p-2">
+              {isGenerating && !generatedReport && (
+                <div className="flex flex-col items-center justify-center gap-4 py-16">
+                  <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                  <p className="text-muted-foreground">Generating your report, please wait...</p>
+                </div>
+              )}
+              {generatedReport && (
+                <div className="space-y-6">
+                  <div>
+                    <h3 className="text-xl font-semibold text-primary mb-2">Summary Report</h3>
+                    <div className="prose prose-sm max-w-none rounded-md bg-muted p-4">
+                      <p>{generatedReport.report}</p>
+                    </div>
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-semibold text-primary mb-2">Recommendations</h3>
+                    <div className="prose prose-sm max-w-none rounded-md bg-muted p-4">
+                      <p>{generatedReport.recommendations}</p>
+                    </div>
                   </div>
                 </div>
-                <div>
-                  <h3 className="text-xl font-semibold text-primary mb-2">Recommendations</h3>
-                   <div className="prose prose-sm max-w-none rounded-md bg-muted p-4">
-                    <p>{generatedReport.recommendations}</p>
-                  </div>
-                </div>
-              </div>
-            )}
+              )}
+            </div>
           </ScrollArea>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsReportDialogOpen(false)}>Close</Button>
-            <Button disabled>Download PDF</Button>
+            <Button onClick={handleDownloadPdf} disabled={isGenerating || !generatedReport}>
+              <Download className="mr-2 h-5 w-5" />
+              Download PDF
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
