@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,7 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 const formSchema = z.object({
-  username: z.string().min(1, { message: "Username is required." }),
+  username: z.string().min(1, { message: "Username/Cluster ID is required." }),
   password: z.string().min(1, { message: "Password is required." }),
   role: z.enum(["officer", "hm"], { required_error: "You must select a role." }),
 });
@@ -43,7 +44,8 @@ export function LoginForm() {
         description: "Redirecting to your dashboard...",
       });
       if (values.role === 'hm') {
-        router.push("/dashboard/hm");
+        // Pass clusterId as a query parameter for the HM dashboard
+        router.push(`/dashboard/hm?clusterId=${values.username}`);
       } else {
         router.push("/dashboard");
       }
@@ -98,9 +100,9 @@ export function LoginForm() {
           name="username"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Username</FormLabel>
+              <FormLabel>Username / Cluster ID</FormLabel>
               <FormControl>
-                <Input placeholder="admin" {...field} />
+                <Input placeholder="Enter username or Cluster ID" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

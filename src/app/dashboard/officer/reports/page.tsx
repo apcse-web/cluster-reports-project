@@ -10,10 +10,12 @@ import { Loader2 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 // This is the same mapping function from the HM dashboard.
-const mapInspectionToSchool = (inspection: any): School => {
+const mapFormToSchool = (form: any): School => {
+  const inspection = form.data;
+
   const academicPerformance =
-    (inspection.teacher_performance +
-      inspection.student_performance) *
+    (inspection.teacherPerformance +
+      inspection.studentPerformance) *
     10;
   const infrastructureScore = inspection.infrastructure * 20;
 
@@ -26,92 +28,92 @@ const mapInspectionToSchool = (inspection: any): School => {
   }
 
   return {
-    id: inspection.id,
-    name: inspection.school_name,
+    id: form.id,
+    name: inspection.schoolName,
     status: status,
     academicPerformance: academicPerformance,
-    studentTeacherRatio: inspection.teachers_working > 0 ? Math.round(inspection.students_present / inspection.teachers_working) : 0,
+    studentTeacherRatio: inspection.teachersWorking > 0 ? Math.round(inspection.studentsPresent / inspection.teachersWorking) : 0,
     infrastructureScore: infrastructureScore,
-    facultyCount: inspection.teachers_working,
-    description: `Inspection from ${new Date(inspection.created_at).toLocaleDateString()}`,
+    facultyCount: inspection.teachersWorking,
+    description: `Inspection from ${new Date(form.created_at).toLocaleDateString()}`,
     visitingOfficer: {
-      name: inspection.inspecting_officer_name,
+      name: inspection.inspectingOfficerName,
       designation: 'Inspecting Officer',
-      mobileNo: inspection.inspecting_officer_phone_number,
-      employeeId: inspection.inspecting_officer_employee_id,
-      visitTime: new Date(inspection.created_at).toLocaleString(),
+      mobileNo: inspection.inspectingOfficerPhoneNumber,
+      employeeId: inspection.inspectingOfficerEmployeeId,
+      visitTime: new Date(form.created_at).toLocaleString(),
     },
     teacherStats: {
       sanctioned: 0, 
-      working: inspection.teachers_working,
-      present: inspection.teachers_present,
+      working: inspection.teachersWorking,
+      present: inspection.teachersPresent,
       inTime: 0,
       late: 0,
-      onLeave: inspection.teachers_working - inspection.teachers_present,
+      onLeave: inspection.teachersWorking - inspection.teachersPresent,
       leaveApproved: 'N/A',
-      onDuty: inspection.teachers_present,
+      onDuty: inspection.teachersPresent,
       absent: 0,
       lateMoreThan3Days: 0,
       leftEarly: 0,
-      leavePercentage: inspection.availed_leaves_percentage,
+      leavePercentage: inspection.availedLeavesPercentage,
     },
     teachers: [],
     studentStats: {
-      total: inspection.students_present,
+      total: inspection.studentsPresent,
       byClass: [],
-      attendancePercentage: inspection.students_present > 0 ? Math.round((inspection.students_attended / inspection.students_present) * 100) : 0,
-      mdmOptedPercentage: inspection.mdm_opted_percentage,
+      attendancePercentage: inspection.studentsPresent > 0 ? Math.round((inspection.studentsAttended / inspection.studentsPresent) * 100) : 0,
+      mdmOptedPercentage: inspection.mdmOptedPercentage,
       distributedItems: { egg: 0, chikki: 0, ragiJawa: 0 },
-      lowAttendance: inspection.less_than_75_attendance,
-      ineligibleForBenefit: inspection.thalliki_vandanam_not_received,
-      absentFor30Days: inspection.absent_for_30_days,
-      kitSuppliedPercentage: inspection.students_present > 0 ? Math.round((inspection.student_kit_supplied / inspection.students_present) * 100) : 0,
-      kitNotDistributedReason: inspection.reason_for_no_kit,
-      noKitPercentage: inspection.students_present > 0 ? Math.round((inspection.no_kit_supplied / inspection.students_present) * 100) : 0,
+      lowAttendance: inspection.lessThan75Attendance,
+      ineligibleForBenefit: inspection.thallikiVandanamNotReceived,
+      absentFor30Days: inspection.absentFor30Days,
+      kitSuppliedPercentage: inspection.studentsPresent > 0 ? Math.round((inspection.studentKitSupplied / inspection.studentsPresent) * 100) : 0,
+      kitNotDistributedReason: inspection.reasonForNoKit,
+      noKitPercentage: inspection.studentsPresent > 0 ? Math.round((inspection.noKitSupplied / inspection.studentsPresent) * 100) : 0,
     },
     academics: {
-      awareOfCalendar: inspection.academic_calendar_aware === 'Yes',
-      syllabusCovered: inspection.syllabus_covered === 'Yes',
-      workbooksCorrected: inspection.workbooks_corrected === 'Yes',
-      tarlTrained: inspection.tarl_trained,
-      assessmentsOnSchedule: inspection.assessments_on_schedule === 'Yes',
-      scriptsEvaluated: inspection.scripts_evaluated === 'Yes',
-      marksPostedPercentage: inspection.marks_posted_percentage,
-      remedialPlanned: inspection.remedial_planned === 'Yes',
+      awareOfCalendar: inspection.academicCalendarAware === 'Yes',
+      syllabusCovered: inspection.syllabusCovered === 'Yes',
+      workbooksCorrected: inspection.workbooksCorrected === 'Yes',
+      tarlTrained: inspection.tarlTrained,
+      assessmentsOnSchedule: inspection.assessmentsOnSchedule === 'Yes',
+      scriptsEvaluated: inspection.scriptsEvaluated === 'Yes',
+      marksPostedPercentage: inspection.marksPostedPercentage,
+      remedialPlanned: inspection.remedialPlanned === 'Yes',
     },
     tabs: {
-      missedTeacherIds: inspection.teachers_without_tabs,
-      studentsWithoutTabs: inspection.students_without_tabs,
-      awareOfEContent: inspection.e_content_aware === 'Yes',
-      allTrained: inspection.all_trained === 'Yes',
+      missedTeacherIds: inspection.teachersWithoutTabs,
+      studentsWithoutTabs: inspection.studentsWithoutTabs,
+      awareOfEContent: inspection.eContentAware === 'Yes',
+      allTrained: inspection.allTrained === 'Yes',
     },
     schoolAdministration: {
-      staffMeetings: inspection.staff_meetings === 'Yes',
-      academicDiscussionInMinutes: inspection.academics_in_minutes === 'Yes',
-      parentMeetings: inspection.parent_meetings,
-      timetablesPrepared: inspection.timetables_prepared === 'Yes',
-      hmAwareOfLogin: inspection.hm_aware_of_login === 'Yes',
-      hmAwareOfLeaveApproval: inspection.hm_aware_of_leave_approval === 'Yes',
-      classWithoutTeacher: inspection.class_without_teacher === 'Yes',
-      hmAwareOfSmf: inspection.hm_aware_of_smf === 'Yes',
-      hmAwareOfRhythmsApp: inspection.hm_aware_of_rhythms_app === 'Yes',
-      toiletsMaintained: inspection.toilets_maintained === 'Yes',
+      staffMeetings: inspection.staffMeetings === 'Yes',
+      academicDiscussionInMinutes: inspection.academicsInMinutes === 'Yes',
+      parentMeetings: inspection.parentMeetings,
+      timetablesPrepared: inspection.timetablesPrepared === 'Yes',
+      hmAwareOfLogin: inspection.hmAwareOfLogin === 'Yes',
+      hmAwareOfLeaveApproval: inspection.hmAwareOfLeaveApproval === 'Yes',
+      classWithoutTeacher: inspection.classWithoutTeacher === 'Yes',
+      hmAwareOfSmf: inspection.hmAwareOfSmf === 'Yes',
+      hmAwareOfRhythmsApp: inspection.hmAwareOfRhythmsApp === 'Yes',
+      toiletsMaintained: inspection.toiletsMaintained === 'Yes',
     },
     infrastructure: {
       criticalIndicators: 0,
-      girlsToilets: inspection.girls_toilets,
-      electricityMeters: inspection.electricity_meters,
-      drinkingWaterSystems: inspection.drinking_water_systems,
+      girlsToilets: inspection.girlsToilets,
+      electricityMeters: inspection.electricityMeters,
+      drinkingWaterSystems: inspection.drinkingWaterSystems,
       classrooms: inspection.classrooms,
       buildings: inspection.buildings,
     },
     overallObservation: {
       rating: '',
-      teacherPerformance: inspection.teacher_performance,
-      studentPerformance: inspection.student_performance,
-      schoolAdministration: inspection.school_administration,
+      teacherPerformance: inspection.teacherPerformance,
+      studentPerformance: inspection.studentPerformance,
+      schoolAdministration: inspection.schoolAdministration,
       infrastructure: inspection.infrastructure,
-      visitNote: inspection.overall_visit_note,
+      visitNote: inspection.overallVisitNote,
     },
   };
 };
@@ -122,12 +124,13 @@ export default function OfficerReportsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchInspections = async () => {
+    const fetchForms = async () => {
       try {
         setLoading(true);
         setError(null);
+        // Officers see all forms, unfiltered for now.
         const { data, error } = await supabase
-          .from('inspections')
+          .from('forms')
           .select('*')
           .order('created_at', { ascending: false });
 
@@ -136,18 +139,18 @@ export default function OfficerReportsPage() {
         }
 
         if (data) {
-          const mappedSchools = data.map(mapInspectionToSchool);
+          const mappedSchools = data.map(mapFormToSchool);
           setSchools(mappedSchools);
         }
       } catch (e: any) {
         setError(e.message);
-        console.error('Error fetching inspections:', e);
+        console.error('Error fetching forms:', e);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchInspections();
+    fetchForms();
   }, []);
 
   return (
@@ -169,7 +172,7 @@ export default function OfficerReportsPage() {
                 </AlertDescription>
             </Alert>
         )}
-        {!loading && !error && <ClusterReport schools={schools} />}
+        {!loading && !error && <ClusterReport schools={schools} showGenerateReportButton={false} />}
       </main>
     </div>
   );
