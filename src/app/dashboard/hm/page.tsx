@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Header } from '@/components/dashboard/header';
 import { ClusterReport } from '@/components/hm/cluster-report';
 import { supabase } from '@/lib/supabase';
@@ -125,23 +125,21 @@ function HMDashboardPageComponent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const searchParams = useSearchParams();
-  const clusterId = searchParams.get('clusterId');
+  // We still get clusterId from URL to display it, but not for querying
+  const clusterIdForDisplay = searchParams.get('clusterId'); 
 
   useEffect(() => {
     const fetchForms = async () => {
-      if (!clusterId) {
-        setError("No Cluster ID provided. Cannot fetch reports.");
-        setLoading(false);
-        return;
-      }
-
+      // The new RLS policy handles security, so we don't need to filter by clusterId in the client.
+      // Supabase will only return rows that the logged-in user is allowed to see.
+      
       try {
         setLoading(true);
         setError(null);
+        // The .eq('cluster_id', clusterId) is now removed. RLS handles the filtering securely.
         const { data, error } = await supabase
           .from('forms')
           .select('*')
-          .eq('cluster_id', clusterId)
           .order('created_at', { ascending: false });
 
         if (error) {
@@ -161,14 +159,14 @@ function HMDashboardPageComponent() {
     };
 
     fetchForms();
-  }, [clusterId]);
+  }, []); // The dependency on clusterId is removed as we fetch based on auth state
 
   const renderContent = () => {
     if (loading) {
       return (
         <div className="flex items-center justify-center gap-2">
           <Loader2 className="h-6 w-6 animate-spin" />
-          <p>Loading school data for Cluster {clusterId}...</p>
+          <p>Loading school data for Cluster {clusterIdForDisplay}...</p>
         </div>
       );
     }
@@ -178,7 +176,7 @@ function HMDashboardPageComponent() {
         <Alert variant="destructive">
           <AlertTitle>Error Fetching Data</AlertTitle>
           <AlertDescription>
-            Could not fetch inspection data from the database. Please make sure your Supabase credentials are correct and the tables are set up correctly.
+            Could not fetch inspection data from the database. Please ensure your RLS policies are correct and the user has an entry in the user_metadata table.
             <p className="mt-2 text-xs font-mono bg-destructive-foreground/10 p-2 rounded-md">{error}</p>
           </AlertDescription>
         </Alert>
@@ -189,7 +187,7 @@ function HMDashboardPageComponent() {
        return (
         <div className="text-center py-10">
           <h2 className="text-xl font-semibold">No Reports Found</h2>
-          <p className="text-muted-foreground mt-2">There are no inspection reports for Cluster ID: {clusterId} yet.</p>
+          <p className="text-muted-foreground mt-2">There are no inspection reports for Cluster ID: {clusterIdForDisplay} yet.</p>
         </div>
       );
     }
@@ -209,9 +207,9 @@ function HMDashboardPageComponent() {
 
 export default function HMDashboardPage() {
     return (
-        <React.Suspense fallback={<div>Loading...</div>}>
+        <Suspense fallback={<div>Loading...</div>}>
             <HMDashboardPageComponent />
-        </React.Suspense>
+        </Suspense>
     )
 }
 
