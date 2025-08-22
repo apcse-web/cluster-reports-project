@@ -16,10 +16,12 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { generateSchoolReport, GenerateSchoolReportOutput } from '@/ai/flows/generate-meeting-report';
+import { generateVisualSchoolReport, GenerateVisualSchoolReportOutput } from '@/ai/flows/generate-visual-report';
 import { useToast } from '@/hooks/use-toast';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 
 interface ClusterReportProps {
   schools: School[];
@@ -30,7 +32,7 @@ export function ClusterReport({ schools, showGenerateReportButton = false }: Clu
   const { toast } = useToast();
   const [isReportDialogOpen, setIsReportDialogOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [generatedReport, setGeneratedReport] = useState<GenerateSchoolReportOutput | null>(null);
+  const [generatedReport, setGeneratedReport] = useState<GenerateVisualSchoolReportOutput | null>(null);
   const reportContentRef = useRef<HTMLDivElement>(null);
 
   const handleGenerateReport = async () => {
@@ -38,8 +40,17 @@ export function ClusterReport({ schools, showGenerateReportButton = false }: Clu
     setGeneratedReport(null);
     setIsReportDialogOpen(true);
     try {
-      const schoolData = JSON.stringify(schools, null, 2);
-      const result = await generateSchoolReport({ schoolData });
+      // We only need to send a subset of the data to the AI
+      const minimalSchoolData = schools.map(s => ({
+        name: s.name,
+        status: s.status,
+        academicPerformance: s.academicPerformance,
+        infrastructureScore: s.infrastructureScore,
+        studentTeacherRatio: s.studentTeacherRatio
+      }));
+      
+      const schoolData = JSON.stringify(minimalSchoolData, null, 2);
+      const result = await generateVisualSchoolReport({ schoolData });
       setGeneratedReport(result);
     } catch (error) {
       console.error('Failed to generate report:', error);
@@ -67,9 +78,13 @@ export function ClusterReport({ schools, showGenerateReportButton = false }: Clu
 
     try {
       const canvas = await html2canvas(reportElement, {
-         scale: 2, // Increase scale for better resolution
+         scale: 2, 
          useCORS: true, 
-         backgroundColor: null 
+         backgroundColor: null,
+         // This ensures charts and other complex elements are rendered properly
+         onclone: (document) => {
+          // You can add styles here to ensure the PDF looks good
+         }
       });
 
       const imgData = canvas.toDataURL('image/png');
@@ -81,7 +96,7 @@ export function ClusterReport({ schools, showGenerateReportButton = false }: Clu
       });
 
       pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
-      pdf.save('school-report.pdf');
+      pdf.save('school-cluster-report.pdf');
 
     } catch (error) {
         console.error("Failed to download PDF", error);
@@ -92,17 +107,28 @@ export function ClusterReport({ schools, showGenerateReportButton = false }: Clu
         })
     }
   };
+  
+  const chartConfig = {
+      academicPerformance: {
+        label: "Academic",
+        color: "hsl(var(--chart-1))",
+      },
+      infrastructureScore: {
+        label: "Infrastructure",
+        color: "hsl(var(--chart-2))",
+      },
+    }
 
   return (
     <>
       <Card className="w-full shadow-lg">
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle className="text-2xl font-headline">Cluster Headmaster Dashboard</CardTitle>
+            <CardTitle className="text-2xl font-headline">Cluster Dashboard</CardTitle>
             <CardDescription>Overview of all schools in the cluster.</CardDescription>
           </div>
           {showGenerateReportButton && (
-            <Button size="lg" onClick={handleGenerateReport} disabled={isGenerating}>
+            <Button size="lg" onClick={handleGenerateReport} disabled={isGenerating || schools.length === 0}>
               {isGenerating ? (
                 <Loader2 className="mr-2 h-5 w-5 animate-spin" />
               ) : (
@@ -126,11 +152,11 @@ export function ClusterReport({ schools, showGenerateReportButton = false }: Clu
           <DialogHeader>
             <DialogTitle className="text-2xl font-bold">Generated School Report</DialogTitle>
             <DialogDescription>
-              AI-generated summary and recommendations for your upcoming meeting.
+              AI-generated summary, recommendations, and visuals for your upcoming meeting.
             </DialogDescription>
           </DialogHeader>
-          <ScrollArea className="max-h-[60vh] pr-6">
-            <div ref={reportContentRef} className="p-2">
+          <ScrollArea className="max-h-[70vh] pr-6">
+            <div ref={reportContentRef} className="p-4 bg-background">
               {isGenerating && !generatedReport && (
                 <div className="flex flex-col items-center justify-center gap-4 py-16">
                   <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -138,7 +164,7 @@ export function ClusterReport({ schools, showGenerateReportButton = false }: Clu
                 </div>
               )}
               {generatedReport && (
-                <div className="space-y-6">
+                <div className="space-y-8">
                   <div>
                     <h3 className="text-xl font-semibold text-primary mb-2">Summary Report</h3>
                     <div className="prose prose-sm max-w-none rounded-md bg-muted p-4">
@@ -146,11 +172,42 @@ export function ClusterReport({ schools, showGenerateReportButton = false }: Clu
                     </div>
                   </div>
                   <div>
-                    <h3 className="text-xl font-semibold text-primary mb-2">Recommendations</h3>
+                    <h3 className="text-xl font-semibold text-primary mb-2">Key Recommendations</h3>
                     <div className="prose prose-sm max-w-none rounded-md bg-muted p-4">
-                      <p>{generatedReport.recommendations}</p>
+                      <ul className="list-disc pl-5">
+                          {generatedReport.recommendations.split('- ').filter(r => r.trim() !== '').map((rec, i) => (
+                              <li key={i} className="mb-2">{rec.trim()}</li>
+                          ))}
+                      </ul>
                     </div>
                   </div>
+                  {generatedReport.chartData && generatedReport.chartData.length > 0 && (
+                    <div>
+                      <h3 className="text-xl font-semibold text-primary mb-4 text-center">School Performance Comparison</h3>
+                      <div className="w-full h-80">
+                         <ChartContainer config={chartConfig} className='w-full h-full'>
+                            <BarChart accessibilityLayer data={generatedReport.chartData} margin={{ top: 20, right: 20, left: 0, bottom: 5 }}>
+                                <CartesianGrid vertical={false} />
+                                <XAxis
+                                dataKey="name"
+                                tickLine={false}
+                                tickMargin={10}
+                                axisLine={false}
+                                tickFormatter={(value) => value.length > 10 ? value.slice(0, 10) + '...' : value}
+                                />
+                                <YAxis />
+                                <Tooltip
+                                cursor={false}
+                                content={<ChartTooltipContent indicator="dot" />}
+                                />
+                                <Legend />
+                                <Bar dataKey="academicPerformance" fill="var(--color-academicPerformance)" radius={4} />
+                                <Bar dataKey="infrastructureScore" fill="var(--color-infrastructureScore)" radius={4} />
+                            </BarChart>
+                        </ChartContainer>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
