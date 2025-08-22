@@ -17,44 +17,76 @@ import {
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { supabase } from "@/lib/supabase";
+import { useState } from "react";
+import { Loader2 } from "lucide-react";
 
+// Updated schema to differentiate between email for auth and clusterId for logic
 const formSchema = z.object({
-  username: z.string().min(1, { message: "Username/Cluster ID is required." }),
+  email: z.string().email({ message: "Please enter a valid email." }),
   password: z.string().min(1, { message: "Password is required." }),
   role: z.enum(["officer", "hm"], { required_error: "You must select a role." }),
+  clusterId: z.string().optional(), // We'll use this for HM redirect
 });
 
 export function LoginForm() {
   const router = useRouter();
   const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      username: "",
+      email: "",
       password: "",
       role: "officer",
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // Mock authentication
-    if (values.username && values.password) {
+  const role = form.watch("role");
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsSubmitting(true);
+    
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: values.email,
+        password: values.password,
+      });
+
+      if (error) {
+        throw error;
+      }
+      
       toast({
         title: "Login Successful",
         description: "Redirecting to your dashboard...",
       });
+
       if (values.role === 'hm') {
-        // Pass clusterId as a query parameter for the HM dashboard
-        router.push(`/dashboard/hm?clusterId=${values.username}`);
+        // For HM, we now pass the Cluster ID they entered in the dedicated field
+        if (!values.clusterId) {
+            toast({
+                variant: "destructive",
+                title: "Login Error",
+                description: "Please enter your Cluster ID to proceed.",
+            });
+            setIsSubmitting(false);
+            return;
+        }
+        router.push(`/dashboard/hm?clusterId=${values.clusterId}`);
       } else {
         router.push("/dashboard");
       }
-    } else {
+
+    } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Login Failed",
-        description: "Invalid username or password.",
+        description: error.message || "Invalid email or password.",
       });
+    } finally {
+        setIsSubmitting(false);
     }
   }
 
@@ -97,17 +129,32 @@ export function LoginForm() {
         />
         <FormField
           control={form.control}
-          name="username"
+          name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Username / Cluster ID</FormLabel>
+              <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input placeholder="Enter username or Cluster ID" {...field} />
+                <Input placeholder="user@email.com" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
+        {role === 'hm' && (
+           <FormField
+            control={form.control}
+            name="clusterId"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Cluster ID</FormLabel>
+                <FormControl>
+                  <Input placeholder="Enter your Cluster ID" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
         <FormField
           control={form.control}
           name="password"
@@ -121,7 +168,8 @@ export function LoginForm() {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full" disabled={isSubmitting}>
+          {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Login
         </Button>
       </form>

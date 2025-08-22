@@ -125,18 +125,20 @@ function HMDashboardPageComponent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const searchParams = useSearchParams();
-  // We still get clusterId from URL to display it, but not for querying
+  // We get clusterId from URL for display, but the query is secured by RLS
   const clusterIdForDisplay = searchParams.get('clusterId'); 
 
   useEffect(() => {
     const fetchForms = async () => {
-      // The new RLS policy handles security, so we don't need to filter by clusterId in the client.
-      // Supabase will only return rows that the logged-in user is allowed to see.
+      // The RLS policy handles security, so we don't need to filter by clusterId in the client.
+      // Supabase will only return rows that the logged-in user is allowed to see based on their auth.uid()
+      // and the mapping in the user_metadata table.
       
       try {
         setLoading(true);
         setError(null);
-        // The .eq('cluster_id', clusterId) is now removed. RLS handles the filtering securely.
+        
+        // This simple query now securely fetches data for the logged-in HM
         const { data, error } = await supabase
           .from('forms')
           .select('*')
@@ -159,7 +161,7 @@ function HMDashboardPageComponent() {
     };
 
     fetchForms();
-  }, []); // The dependency on clusterId is removed as we fetch based on auth state
+  }, []); // Dependency array is empty as the query relies on the user's auth state
 
   const renderContent = () => {
     if (loading) {
@@ -176,7 +178,7 @@ function HMDashboardPageComponent() {
         <Alert variant="destructive">
           <AlertTitle>Error Fetching Data</AlertTitle>
           <AlertDescription>
-            Could not fetch inspection data from the database. Please ensure your RLS policies are correct and the user has an entry in the user_metadata table.
+            Could not fetch inspection data from the database. Please ensure you are logged in, your RLS policies are correct, and the user has a linked cluster_id in the user_metadata table.
             <p className="mt-2 text-xs font-mono bg-destructive-foreground/10 p-2 rounded-md">{error}</p>
           </AlertDescription>
         </Alert>
@@ -212,5 +214,3 @@ export default function HMDashboardPage() {
         </Suspense>
     )
 }
-
-    
