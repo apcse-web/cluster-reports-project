@@ -1,6 +1,7 @@
 
 'use client';
 
+import React from 'react';
 import { Header } from '@/components/dashboard/header';
 import { ClusterReport } from '@/components/hm/cluster-report';
 import { supabase } from '@/lib/supabase';
