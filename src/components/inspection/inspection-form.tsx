@@ -133,10 +133,12 @@ export function InspectionForm() {
       const { data: schoolData, error: schoolError } = await supabase
         .from('schools')
         .select('cluster_id')
-        .eq('udise', values.schoolUdseCode)
+        .eq('udise', values.schoolUdseCode.trim())
         .single();
 
+
       if (schoolError || !schoolData) {
+        console.error('Supabase error:', schoolError);
         throw new Error(`Could not find cluster ID for UDISE code ${values.schoolUdseCode}. Please ensure the UDISE code is correct and exists in the 'schools' table.`);
       }
 
@@ -366,3 +368,5 @@ export function InspectionForm() {
     </Form>
   );
 }
+
+    
