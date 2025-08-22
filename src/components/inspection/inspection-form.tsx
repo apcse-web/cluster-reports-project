@@ -146,7 +146,7 @@ export function InspectionForm() {
 
       // 2. Prepare the data for the 'forms' table
       const formSubmissionData = {
-        udise: values.schoolUdseCode,
+        udise: values.schoolUdseCode.trim(),
         cluster_id: clusterId,
         // The 'submitted_by' field will be set by the database based on the authenticated user
         data: values, // Store the entire form content in the JSONB column
@@ -368,3 +368,5 @@ export function InspectionForm() {
     </Form>
   );
 }
+
+    
