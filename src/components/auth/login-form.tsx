@@ -40,6 +40,7 @@ export function LoginForm() {
       email: "",
       password: "",
       role: "officer",
+      clusterId: "",
     },
   });
 
