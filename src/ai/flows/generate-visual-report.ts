@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -11,7 +12,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export const GenerateVisualSchoolReportInputSchema = z.object({
+const GenerateVisualSchoolReportInputSchema = z.object({
   schoolData: z
     .string()
     .describe('A JSON string representing an array of school data objects.'),
@@ -30,7 +31,7 @@ const ChartDataItemSchema = z.object({
     .describe('The infrastructure score of the school.'),
 });
 
-export const GenerateVisualSchoolReportOutputSchema = z.object({
+const GenerateVisualSchoolReportOutputSchema = z.object({
   report: z
     .string()
     .describe(
