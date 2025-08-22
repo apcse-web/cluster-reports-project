@@ -163,26 +163,45 @@ function HMDashboardPageComponent() {
     fetchForms();
   }, [clusterId]);
 
+  const renderContent = () => {
+    if (loading) {
+      return (
+        <div className="flex items-center justify-center gap-2">
+          <Loader2 className="h-6 w-6 animate-spin" />
+          <p>Loading school data for Cluster {clusterId}...</p>
+        </div>
+      );
+    }
+
+    if (error) {
+      return (
+        <Alert variant="destructive">
+          <AlertTitle>Error Fetching Data</AlertTitle>
+          <AlertDescription>
+            Could not fetch inspection data from the database. Please make sure your Supabase credentials are correct and the tables are set up correctly.
+            <p className="mt-2 text-xs font-mono bg-destructive-foreground/10 p-2 rounded-md">{error}</p>
+          </AlertDescription>
+        </Alert>
+      );
+    }
+    
+    if (schools.length === 0) {
+       return (
+        <div className="text-center py-10">
+          <h2 className="text-xl font-semibold">No Reports Found</h2>
+          <p className="text-muted-foreground mt-2">There are no inspection reports for Cluster ID: {clusterId} yet.</p>
+        </div>
+      );
+    }
+
+    return <ClusterReport schools={schools} showGenerateReportButton={true} />;
+  }
+
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
       <Header />
       <main className="flex-1 p-4 md:p-8">
-        {loading && (
-          <div className="flex items-center justify-center gap-2">
-            <Loader2 className="h-6 w-6 animate-spin" />
-            <p>Loading school data for Cluster {clusterId}...</p>
-          </div>
-        )}
-        {error && (
-            <Alert variant="destructive">
-                <AlertTitle>Error Fetching Data</AlertTitle>
-                <AlertDescription>
-                Could not fetch inspection data from the database. Please make sure your Supabase credentials are correct and the tables are set up correctly.
-                <p className="mt-2 text-xs font-mono bg-destructive-foreground/10 p-2 rounded-md">{error}</p>
-                </AlertDescription>
-            </Alert>
-        )}
-        {!loading && !error && <ClusterReport schools={schools} showGenerateReportButton={true} />}
+        {renderContent()}
       </main>
     </div>
   );
@@ -195,3 +214,5 @@ export default function HMDashboardPage() {
         </React.Suspense>
     )
 }
+
+    
