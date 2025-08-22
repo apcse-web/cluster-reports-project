@@ -257,7 +257,7 @@ export function InspectionForm() {
                 <FormItem><FormLabel>Syllabus covered as per calendar?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
             <FormField control={form.control} name="workbooksCorrected" render={({ field }) => (
-                <FormItem><FormLabel>Workbooks/Notebooks corrected?</FormLabel><FormControl><RadioGroup onValuechange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Workbooks/Notebooks corrected?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes" /></FormControl><FormLabel className="font-normal">Yes</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
             )}/>
             <FormField control={form.control} name="tarlTrained" render={({ field }) => (
                 <FormItem><FormLabel>Teachers trained for TaRL, LIP, etc.?</FormLabel><FormControl><RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col space-y-1"><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes, Practicing" /></FormControl><FormLabel className="font-normal">Yes, Practicing in class room</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="Yes, Not Practicing" /></FormControl><FormLabel className="font-normal">Yes, But Not Practicing</FormLabel></FormItem><FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="No" /></FormControl><FormLabel className="font-normal">No</FormLabel></FormItem></RadioGroup></FormControl><FormMessage /></FormItem>
@@ -368,5 +368,3 @@ export function InspectionForm() {
     </Form>
   );
 }
-
-    
