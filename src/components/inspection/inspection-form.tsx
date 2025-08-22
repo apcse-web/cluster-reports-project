@@ -130,23 +130,28 @@ export function InspectionForm() {
     setIsSubmitting(true);
     try {
       // 1. Look up the cluster_id from the 'schools' table
+      const udiseCodeToFind = values.schoolUdseCode.trim();
       const { data: schoolData, error: schoolError } = await supabase
         .from('schools')
         .select('cluster_id')
-        .eq('udise', values.schoolUdseCode.trim())
+        .eq('udise', udiseCodeToFind)
         .single();
 
 
-      if (schoolError || !schoolData) {
-        console.error('Supabase error:', schoolError);
-        throw new Error(`Could not find cluster ID for UDISE code ${values.schoolUdseCode}. Please ensure the UDISE code is correct and exists in the 'schools' table.`);
+      if (schoolError) {
+        console.error('Supabase query error:', schoolError);
+        throw new Error(`A database error occurred while fetching school data: ${schoolError.message}. Check RLS policies.`);
+      }
+
+      if (!schoolData) {
+        throw new Error(`Could not find a cluster ID for UDISE code '${udiseCodeToFind}'. Please ensure the code is correct and exists in the 'schools' table. It might also be a permissions issue.`);
       }
 
       const clusterId = schoolData.cluster_id;
 
       // 2. Prepare the data for the 'forms' table
       const formSubmissionData = {
-        udise: values.schoolUdseCode.trim(),
+        udise: udiseCodeToFind,
         cluster_id: clusterId,
         // The 'submitted_by' field will be set by the database based on the authenticated user
         data: values, // Store the entire form content in the JSONB column
@@ -368,5 +373,3 @@ export function InspectionForm() {
     </Form>
   );
 }
-
-    
