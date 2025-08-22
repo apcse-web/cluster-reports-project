@@ -125,23 +125,25 @@ function HMDashboardPageComponent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const searchParams = useSearchParams();
-  // We get clusterId from URL for display, but the query is secured by RLS
-  const clusterIdForDisplay = searchParams.get('clusterId'); 
+  const clusterId = searchParams.get('clusterId'); 
 
   useEffect(() => {
     const fetchForms = async () => {
-      // The RLS policy handles security, so we don't need to filter by clusterId in the client.
-      // Supabase will only return rows that the logged-in user is allowed to see based on their auth.uid()
-      // and the mapping in the user_metadata table.
+      if (!clusterId) {
+        setError("Cluster ID is missing from the URL. Please log in again.");
+        setLoading(false);
+        return;
+      }
       
       try {
         setLoading(true);
         setError(null);
         
-        // This simple query now securely fetches data for the logged-in HM
+        // Fetch forms for the specific clusterId from the URL
         const { data, error } = await supabase
           .from('forms')
           .select('*')
+          .eq('cluster_id', clusterId) // Filter by the cluster_id
           .order('created_at', { ascending: false });
 
         if (error) {
@@ -161,14 +163,14 @@ function HMDashboardPageComponent() {
     };
 
     fetchForms();
-  }, []); // Dependency array is empty as the query relies on the user's auth state
+  }, [clusterId]); // Re-run effect if clusterId changes
 
   const renderContent = () => {
     if (loading) {
       return (
         <div className="flex items-center justify-center gap-2">
           <Loader2 className="h-6 w-6 animate-spin" />
-          <p>Loading school data for Cluster {clusterIdForDisplay}...</p>
+          <p>Loading school data for Cluster {clusterId}...</p>
         </div>
       );
     }
@@ -178,7 +180,7 @@ function HMDashboardPageComponent() {
         <Alert variant="destructive">
           <AlertTitle>Error Fetching Data</AlertTitle>
           <AlertDescription>
-            Could not fetch inspection data from the database. Please ensure you are logged in, your RLS policies are correct, and the user has a linked cluster_id in the user_metadata table.
+            Could not fetch inspection data. Please check your connection and try again.
             <p className="mt-2 text-xs font-mono bg-destructive-foreground/10 p-2 rounded-md">{error}</p>
           </AlertDescription>
         </Alert>
@@ -189,7 +191,7 @@ function HMDashboardPageComponent() {
        return (
         <div className="text-center py-10">
           <h2 className="text-xl font-semibold">No Reports Found</h2>
-          <p className="text-muted-foreground mt-2">There are no inspection reports for Cluster ID: {clusterIdForDisplay} yet.</p>
+          <p className="text-muted-foreground mt-2">There are no inspection reports for Cluster ID: {clusterId} yet.</p>
         </div>
       );
     }
